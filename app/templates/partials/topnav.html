@@ -1,0 +1,249 @@
+<!-- Top Navigation Bar -->
+<nav class="bg-white shadow-sm border-b border-gray-200 fixed w-full top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            
+            <!-- Left side - Logo and Brand -->
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <a href="{{ url_for('main.index') }}" class="flex items-center">
+                        <i data-feather="file-text" class="h-8 w-8 text-primary-600"></i>
+                        <span class="ml-2 text-xl font-bold text-gray-900">Deferral Management</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Center - Main Navigation (Hidden on mobile) -->
+            <div class="hidden md:block">
+                <div class="ml-10 flex items-baseline space-x-4">
+                    
+                    <!-- Dashboard -->
+                    <a href="{{ url_for('main.index') }}" 
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 {% if request.endpoint == 'main.index' %}bg-primary-100 text-primary-700 border-b-2 border-primary-500{% else %}text-gray-600 hover:text-gray-900 hover:bg-gray-100{% endif %}">
+                        <i data-feather="home" class="inline h-4 w-4 mr-1"></i>
+                        Dashboard
+                    </a>
+
+                    <!-- Deferrals Dropdown -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" 
+                                class="px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center {% if request.endpoint.startswith('deferral.') %}bg-primary-100 text-primary-700 border-b-2 border-primary-500{% else %}text-gray-600 hover:text-gray-900 hover:bg-gray-100{% endif %}">
+                            <i data-feather="file-text" class="inline h-4 w-4 mr-1"></i>
+                            Deferrals
+                            <i data-feather="chevron-down" class="ml-1 h-4 w-4 transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        
+                        <div x-show="open" 
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="transform opacity-0 scale-95"
+                             x-transition:enter-end="transform opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-75"
+                             x-transition:leave-start="transform opacity-100 scale-100"
+                             x-transition:leave-end="transform opacity-0 scale-95"
+                             @click.outside="open = false"
+                             class="absolute left-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5">
+                            <div class="py-1" role="menu">
+                                <a href="{{ url_for('deferral.list_deferrals') }}" 
+                                   class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-150" 
+                                   role="menuitem">
+                                    <i data-feather="list" class="mr-3 h-4 w-4"></i>
+                                    All Deferrals
+                                </a>
+                                <a href="{{ url_for('deferral.create_deferral') }}" 
+                                   class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-150" 
+                                   role="menuitem">
+                                    <i data-feather="plus-circle" class="mr-3 h-4 w-4"></i>
+                                    Create New
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reports -->
+                    <a href="#" 
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100">
+                        <i data-feather="bar-chart-2" class="inline h-4 w-4 mr-1"></i>
+                        Reports
+                    </a>
+
+                    <!-- Administration (Admin only) -->
+                    {% if session.user_role == 'ADMIN' %}
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" 
+                                class="px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center {% if request.endpoint.startswith('admin.') %}bg-primary-100 text-primary-700 border-b-2 border-primary-500{% else %}text-gray-600 hover:text-gray-900 hover:bg-gray-100{% endif %}">
+                            <i data-feather="settings" class="inline h-4 w-4 mr-1"></i>
+                            Administration
+                            <i data-feather="chevron-down" class="ml-1 h-4 w-4 transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        
+                        <div x-show="open" 
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="transform opacity-0 scale-95"
+                             x-transition:enter-end="transform opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-75"
+                             x-transition:leave-start="transform opacity-100 scale-100"
+                             x-transition:leave-end="transform opacity-0 scale-95"
+                             @click.outside="open = false"
+                             class="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5">
+                            <div class="py-1" role="menu">
+                                <a href="{{ url_for('admin.admin_dashboard') }}" 
+                                   class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-150" 
+                                   role="menuitem">
+                                    <i data-feather="monitor" class="mr-3 h-4 w-4"></i>
+                                    Admin Dashboard
+                                </a>
+                                <a href="{{ url_for('admin.configuration') }}" 
+                                   class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-150" 
+                                   role="menuitem">
+                                    <i data-feather="tool" class="mr-3 h-4 w-4"></i>
+                                    Configuration
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- Right side - Notifications and User Menu -->
+            <div class="flex items-center space-x-4">
+                
+                <!-- Notifications -->
+                <button class="p-2 rounded-full text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors duration-200">
+                    <span class="sr-only">View notifications</span>
+                    <i data-feather="bell" class="h-5 w-5"></i>
+                </button>
+                
+                <!-- User Menu -->
+                <div class="relative" x-data="{ open: false }">
+                    <button @click="open = !open" 
+                            class="flex items-center p-2 rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 hover:bg-gray-100 transition-colors duration-200">
+                        <div class="h-8 w-8 rounded-full bg-primary-500 flex items-center justify-center">
+                            <span class="text-sm font-medium text-white">
+                                {% if session.user_name %}{{ session.user_name[0].upper() }}{% else %}U{% endif %}
+                            </span>
+                        </div>
+                        <div class="ml-2 hidden md:block text-left">
+                            <div class="text-sm font-medium text-gray-700">{{ session.user_name or 'User' }}</div>
+                            <div class="text-xs text-gray-500">{{ session.user_role or 'Role' }}</div>
+                        </div>
+                        <i data-feather="chevron-down" class="ml-1 h-4 w-4 text-gray-400"></i>
+                    </button>
+                    
+                    <div x-show="open" 
+                         x-transition:enter="transition ease-out duration-200"
+                         x-transition:enter-start="transform opacity-0 scale-95"
+                         x-transition:enter-end="transform opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-75"
+                         x-transition:leave-start="transform opacity-100 scale-100"
+                         x-transition:leave-end="transform opacity-0 scale-95"
+                         @click.outside="open = false"
+                         class="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5">
+                        <div class="py-1" role="menu">
+                            <a href="{{ url_for('main.profile') }}" 
+                               class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-150" 
+                               role="menuitem">
+                                <i data-feather="user" class="mr-3 h-4 w-4"></i>
+                                Profile
+                            </a>
+                            <a href="{{ url_for('main.logout') }}" 
+                               class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-150" 
+                               role="menuitem">
+                                <i data-feather="log-out" class="mr-3 h-4 w-4"></i>
+                                Sign out
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" 
+                        class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500">
+                    <span class="sr-only">Open main menu</span>
+                    <i data-feather="menu" class="h-6 w-6" x-show="!mobileMenuOpen"></i>
+                    <i data-feather="x" class="h-6 w-6" x-show="mobileMenuOpen"></i>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div x-show="mobileMenuOpen" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="transform opacity-0 scale-95"
+             x-transition:enter-end="transform opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-75"
+             x-transition:leave-start="transform opacity-100 scale-100"
+             x-transition:leave-end="transform opacity-0 scale-95"
+             class="md:hidden bg-white border-t border-gray-200">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                
+                <!-- Dashboard -->
+                <a href="{{ url_for('main.index') }}" 
+                   class="block px-3 py-2 rounded-md text-base font-medium {% if request.endpoint == 'main.index' %}bg-primary-100 text-primary-700{% else %}text-gray-600 hover:text-gray-900 hover:bg-gray-100{% endif %}">
+                    <i data-feather="home" class="inline h-5 w-5 mr-2"></i>
+                    Dashboard
+                </a>
+
+                <!-- Deferrals -->
+                <div x-data="{ open: false }">
+                    <button @click="open = !open" 
+                            class="w-full flex items-center justify-between px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">
+                        <span>
+                            <i data-feather="file-text" class="inline h-5 w-5 mr-2"></i>
+                            Deferrals
+                        </span>
+                        <i data-feather="chevron-down" class="h-5 w-5 transition-transform" :class="{'rotate-180': open}"></i>
+                    </button>
+                    <div x-show="open" class="mt-2 space-y-1">
+                        <a href="{{ url_for('deferral.list_deferrals') }}" 
+                           class="block pl-8 pr-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">
+                            <i data-feather="list" class="inline h-4 w-4 mr-2"></i>
+                            All Deferrals
+                        </a>
+                        <a href="{{ url_for('deferral.create_deferral') }}" 
+                           class="block pl-8 pr-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">
+                            <i data-feather="plus-circle" class="inline h-4 w-4 mr-2"></i>
+                            Create New
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Reports -->
+                <a href="#" 
+                   class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">
+                    <i data-feather="bar-chart-2" class="inline h-5 w-5 mr-2"></i>
+                    Reports
+                </a>
+
+                <!-- Administration (Admin only) -->
+                {% if session.user_role == 'ADMIN' %}
+                <div x-data="{ open: false }">
+                    <button @click="open = !open" 
+                            class="w-full flex items-center justify-between px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">
+                        <span>
+                            <i data-feather="settings" class="inline h-5 w-5 mr-2"></i>
+                            Administration
+                        </span>
+                        <i data-feather="chevron-down" class="h-5 w-5 transition-transform" :class="{'rotate-180': open}"></i>
+                    </button>
+                    <div x-show="open" class="mt-2 space-y-1">
+                        <a href="{{ url_for('admin.admin_dashboard') }}" 
+                           class="block pl-8 pr-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">
+                            <i data-feather="monitor" class="inline h-4 w-4 mr-2"></i>
+                            Admin Dashboard
+                        </a>
+                        <a href="{{ url_for('admin.configuration') }}" 
+                           class="block pl-8 pr-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">
+                            <i data-feather="tool" class="inline h-4 w-4 mr-2"></i>
+                            Configuration
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</nav>

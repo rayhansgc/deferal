@@ -1,0 +1,176 @@
+
+
+class DefaralStatus(enum.Enum):
+    ACTIVE = 'Active'
+    EXPIRED = 'Expired'
+    REGULARIZED = 'Regularized'
+    FROZEN = 'Frozen'
+    PENDING_APPROVAL = 'Pending Approval'
+    RETURNED = 'Returned'
+    EXCEPTION_APPROVAL = 'Exception Approval'
+
+
+class ApprovalAction(enum.Enum):
+    APPROVE = "approve"
+    REJECT = "reject"
+    REQUEST_MODIFICATION = "request_modification"
+
+
+class DeferalType(db.Model):
+    __tablename__ = 'deferal_type'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text)
+    is_active = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_by_id = db.Column(db.Integer, nullable=False)
+
+
+class WorkflowConfiguration(db.Model):
+    __tablename__ = 'workflow_configurations'
+
+    id = db.Column(db.Integer, primary_key=True)
+    deferal_type = db.Column(db.Integer, db.ForeignKey('deferal_type.id'), nullable=False)
+
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text)
+    is_active = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_by_id = db.Column(db.Integer, nullable=False)
+
+
+class WorkflowStepType(db.Model):
+    __tablename__ = 'workflow_step_type'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text)
+    is_active = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_by_id = db.Column(db.Integer, nullable=False)
+
+
+class WorkflowStep(db.Model):
+    __tablename__ = 'workflow_steps'
+
+    id = db.Column(db.Integer, primary_key=True)
+    workflow_id = db.Column(db.Integer, db.ForeignKey('workflow_configurations.id'), nullable=False)
+    step_type = db.Column(db.Integer, db.ForeignKey('workflow_step_type.id'), nullable=False)
+
+    step_type = db.Column(db.Enum(WorkflowStepType), nullable=False)
+    step_order = db.Column(db.Integer, nullable=False)
+    is_active = db.Column(db.Boolean, default=True)
+    is_required = db.Column(db.Boolean, default=True)
+
+
+class WorkflowStepUser(db.Model):
+    __tablename__ = 'workflow_step_users'
+
+    id = db.Column(db.Integer, primary_key=True)
+    step_id = db.Column(db.Integer, db.ForeignKey('workflow_steps.id'), nullable=False)
+    user_id = db.Column(db.Integer, nullable=False)
+
+
+class DeferralConfig(db.Model):
+    __tablename__ = 'deferral_config'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    deferal_type = db.Column(db.Integer, db.ForeignKey('deferal_type.id'), nullable=False)
+    initial_expiry_days = db.Column(db.Integer, default=14)
+    extension_days = db.Column(db.Integer, default=14)
+    max_total_days = db.Column(db.Integer, default=49)
+    freeze_days = db.Column(db.Integer, default=49)
+    customer_notification_days = db.Column(db.Integer, default=35)
+    max_active_deferrals = db.Column(db.Integer, default=15)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class DocumentMaster(db.Model):
+    __tablename__ = 'document_master'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    document_name = db.Column(db.String(100), nullable=False)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class Deferal(db.Model):
+    __tablename__ = 'deferal'
+
+    id = db.Column(db.Integer, primary_key=True)
+    deferal_type = db.Column(db.Integer, db.ForeignKey('deferal_type.id'), nullable=False)
+
+    ref = db.Column(db.String(50), unique=True, nullable=False)
+    data = db.Column(db.Text)  # JSON string  different type of filed in differnt  type of defarel like  Account Opening , Transaction, Security Items, Merchant 
+
+    document_id = db.Column(db.Integer, db.ForeignKey('document_master.id'))
+    document_description = db.Column(db.String(200))
+
+    expiry_date = db.Column(db.DateTime, nullable=False)
+    extended_expiry_date = db.Column(db.DateTime)
+    regularized_date = db.Column(db.DateTime)
+    frozen_date = db.Column(db.DateTime)
+    
+    aging_days = db.Column(db.Integer, default=0)
+    is_exception_approval = db.Column(db.Boolean, default=False)
+    freeze_code = db.Column(db.String(10))
+
+    status = db.Column(db.Enum(DefaralStatus), default=DefaralStatus.DRAFT)
+    current_step_id = db.Column(db.Integer, db.ForeignKey('workflow_steps.id'), nullable=True)
+    locked_by_id = db.Column(db.Integer, nullable=True)
+    workflow_id = db.Column(db.Integer, db.ForeignKey('workflow_configurations.id'), nullable=False)
+    created_by_id = db.Column(db.Integer, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class DeferalAttachment(db.Model):
+    __tablename__ = 'deferal_attachments'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    deferal_id = db.Column(db.Integer, db.ForeignKey('deferal.id'), nullable=False)
+    file_name = db.Column(db.String(255), nullable=False)
+    file_path = db.Column(db.String(500), nullable=False)
+    file_size = db.Column(db.Integer)
+    uploaded_by = db.Column(db.Integer, nullable=False)
+    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class DeferralNotification(db.Model):
+    __tablename__ = 'deferal_notifications'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    deferal_id = db.Column(db.Integer, db.ForeignKey('deferal.id'), nullable=False)
+    notification_type = db.Column(db.String(50), nullable=False)  # EMAIL, SMS
+    recipient = db.Column(db.String(120), nullable=False)
+    subject = db.Column(db.String(200))
+    message = db.Column(db.Text)
+    sent_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_sent = db.Column(db.Boolean, default=False)
+    error_message = db.Column(db.Text)
+
+
+class ApprovalHistory(db.Model):
+    __tablename__ = 'approval_history'
+
+    id = db.Column(db.Integer, primary_key=True)
+    defaral_id = db.Column(db.Integer, db.ForeignKey('defaral.id'), nullable=False)
+    step_id = db.Column(db.Integer, db.ForeignKey('workflow_steps.id'), nullable=True)
+    approver_id = db.Column(db.Integer, nullable=False) #SHOW IN UI
+    action = db.Column(db.Enum(ApprovalAction), nullable=False)
+    comments = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class AuditLog(db.Model):
+    __tablename__ = 'audit_logs'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, nullable=False)
+    action = db.Column(db.String(100), nullable=False)
+    entity_type = db.Column(db.String(50), nullable=False)
+    entity_id = db.Column(db.Integer)
+    details = db.Column(db.Text)  # JSON string
+    ip_address = db.Column(db.String(45))
+    user_agent = db.Column(db.String(200))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)

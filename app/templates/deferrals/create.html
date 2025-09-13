@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Create Deferral - Deferral Management System{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="border-b border-gray-200 pb-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold leading-6 text-gray-900">Create New Deferral</h1>
+                <p class="mt-2 text-sm text-gray-600">
+                    Submit a new document deferral request
+                </p>
+            </div>
+            <a href="{{ url_for('deferral.list_deferrals') }}" 
+               class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                <i data-feather="arrow-left" class="mr-2 h-4 w-4"></i>
+                Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Create Form -->
+    <form method="POST" class="space-y-6" x-data="deferralForm()">
+        <!-- Basic Information -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Basic Information</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Deferral Type -->
+                    <div>
+                        <label for="deferal_type" class="block text-sm font-medium text-gray-700">
+                            Deferral Type <span class="text-red-500">*</span>
+                        </label>
+                        <select id="deferal_type" name="deferal_type" required x-model="selectedType"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            <option value="">Select a type...</option>
+                            {% for deferral_type in deferral_types %}
+                            <option value="{{ deferral_type.id }}">{{ deferral_type.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Customer ID -->
+                    <div>
+                        <label for="customer_id" class="block text-sm font-medium text-gray-700">
+                            Customer ID <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="customer_id" name="customer_id" required
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="Enter customer ID">
+                    </div>
+
+                    <!-- Document Type -->
+                    <div>
+                        <label for="document_id" class="block text-sm font-medium text-gray-700">
+                            Document Type
+                        </label>
+                        <select id="document_id" name="document_id"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            <option value="">Select a document type...</option>
+                            {% for document in documents %}
+                            <option value="{{ document.id }}">
+                                {{ document.document_name }}
+                                {% if document.is_regulatory %}<span class="text-red-600">(Regulatory)</span>{% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Document Description -->
+                    <div>
+                        <label for="document_description" class="block text-sm font-medium text-gray-700">
+                            Document Description
+                        </label>
+                        <input type="text" id="document_description" name="document_description"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="Brief description of the document">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Type-Specific Fields -->
+        <div x-show="selectedType" class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Additional Details</h3>
+                
+                <!-- Account Opening Fields -->
+                <div x-show="selectedType == '1'" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="account_number" class="block text-sm font-medium text-gray-700">
+                            Account Number
+                        </label>
+                        <input type="text" id="account_number" name="account_number"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="Account number">
+                    </div>
+                    <div>
+                        <label for="account_type" class="block text-sm font-medium text-gray-700">
+                            Account Type
+                        </label>
+                        <select id="account_type" name="account_type"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            <option value="">Select account type...</option>
+                            <option value="Savings">Savings Account</option>
+                            <option value="Current">Current Account</option>
+                            <option value="Fixed Deposit">Fixed Deposit</option>
+                            <option value="Loan">Loan Account</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="opening_amount" class="block text-sm font-medium text-gray-700">
+                            Opening Amount
+                        </label>
+                        <input type="number" id="opening_amount" name="opening_amount" step="0.01"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="0.00">
+                    </div>
+                </div>
+
+                <!-- Transaction Fields -->
+                <div x-show="selectedType == '2'" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="transaction_ref" class="block text-sm font-medium text-gray-700">
+                            Transaction Reference
+                        </label>
+                        <input type="text" id="transaction_ref" name="transaction_ref"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="Transaction reference number">
+                    </div>
+                    <div>
+                        <label for="transaction_amount" class="block text-sm font-medium text-gray-700">
+                            Transaction Amount
+                        </label>
+                        <input type="number" id="transaction_amount" name="transaction_amount" step="0.01"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="0.00">
+                    </div>
+                    <div>
+                        <label for="transaction_type" class="block text-sm font-medium text-gray-700">
+                            Transaction Type
+                        </label>
+                        <select id="transaction_type" name="transaction_type"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            <option value="">Select transaction type...</option>
+                            <option value="Transfer">Fund Transfer</option>
+                            <option value="Deposit">Deposit</option>
+                            <option value="Withdrawal">Withdrawal</option>
+                            <option value="Payment">Payment</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Security Items Fields -->
+                <div x-show="selectedType == '3'" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="security_item_type" class="block text-sm font-medium text-gray-700">
+                            Security Item Type
+                        </label>
+                        <select id="security_item_type" name="security_item_type"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            <option value="">Select security item...</option>
+                            <option value="Cheque Book">Cheque Book</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Token">Security Token</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="security_ref" class="block text-sm font-medium text-gray-700">
+                            Security Reference
+                        </label>
+                        <input type="text" id="security_ref" name="security_ref"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="Security item reference">
+                    </div>
+                </div>
+
+                <!-- Merchant Fields -->
+                <div x-show="selectedType == '4'" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="merchant_name" class="block text-sm font-medium text-gray-700">
+                            Merchant Name
+                        </label>
+                        <input type="text" id="merchant_name" name="merchant_name"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="Merchant business name">
+                    </div>
+                    <div>
+                        <label for="merchant_id" class="block text-sm font-medium text-gray-700">
+                            Merchant ID
+                        </label>
+                        <input type="text" id="merchant_id" name="merchant_id"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="Merchant identification number">
+                    </div>
+                    <div>
+                        <label for="business_type" class="block text-sm font-medium text-gray-700">
+                            Business Type
+                        </label>
+                        <select id="business_type" name="business_type"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            <option value="">Select business type...</option>
+                            <option value="Retail">Retail</option>
+                            <option value="Restaurant">Restaurant</option>
+                            <option value="E-commerce">E-commerce</option>
+                            <option value="Services">Services</option>
+                            <option value="Manufacturing">Manufacturing</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Actions -->
+        <div class="flex items-center justify-end space-x-4">
+            <a href="{{ url_for('deferral.list_deferrals') }}" 
+               class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                <i data-feather="save" class="mr-2 h-4 w-4"></i>
+                Create Deferral
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function deferralForm() {
+    return {
+        selectedType: '',
+        init() {
+            this.$watch('selectedType', value => {
+                console.log('Selected type changed:', value);
+            });
+        }
+    }
+}
+</script>
+{% endblock %}

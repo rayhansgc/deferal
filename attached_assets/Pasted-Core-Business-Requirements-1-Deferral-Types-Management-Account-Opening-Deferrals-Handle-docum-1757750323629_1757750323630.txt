@@ -1,0 +1,78 @@
+Core Business Requirements
+1. Deferral Types Management
+
+    Account Opening Deferrals: Handle document deferrals for new account openings
+    Transaction Deferrals: Manage transaction-related document deferrals
+    Security Items Deferrals: Track security-related document deferrals
+    Merchant Deferrals: Handle merchant business unit document deferrals
+
+2. Document Classification
+
+    Regulatory Documents: Critical compliance documents requiring stricter controls
+    Non-Regulatory Documents: Standard business documents with normal processing
+    Document Master: Centralized repository of all document types mapped to deferral categories
+
+3. Role-Based Access Control
+
+    CS (Customer Service): Create deferrals, upload documents
+    BM (Branch Manager): Approve branch-level deferrals
+    BOM (Branch Operations Manager): Approve operational deferrals
+    LSC (Liability Service Center): Handle account opening deferrals
+    CSOM (Central Service Operations Manager): Central operations oversight
+    CMO (Central Operations): Central management functions
+    MBU (Merchant Business Unit): Merchant-specific deferrals
+    FRM (Financial Risk Management): Risk assessment and merchant approvals
+    ADMIN: System configuration and user management
+
+    thess will be treat as a  workflow step name  
+
+4. Deferral Lifecycle Management
+
+    Initial Period: 14 days default expiry
+    Extension Period: Additional 14 days (up to 28 days total)
+    Maximum Duration: 49 days maximum deferral period
+    Freeze Capability: Freeze deferrals at 49 days if needed
+    Status Tracking: Active, Expired, Regularized means if attached document in defaret, Frozen, Pending Approval, Returned, Exception Approval
+
+5. Approval Workflow
+
+    Multi-level Approval:  workflow step user wise if no user fount in workflowstep user  then  can ba seleted user  form drop down  by  employee id
+    Branch-based Access: Users can only access deferrals from their branch
+    Automatic Routing: Deferrals automatically route to appropriate approvers workflowstep wise
+
+
+6. Notification System
+
+    Automated Alerts: Email notifications at key milestones (12, 14, 26, 28, 35, 42, 49 days)
+    Customer Notifications: Automatic customer alerts at 35 days
+    Expiry Reminders: Proactive alerts before deferral expiry
+    Status Updates: Real-time notifications for approval actions
+
+7. Aging and Analytics
+
+    Working Days Calculation: Exclude weekends from aging calculations
+    Priority Classification: High/Medium/Low priority based on aging and document type
+    Dashboard Analytics: Real-time statistics and trending
+    Aging Buckets: 0-14, 15-28, 29-42, 43+ days classification
+
+8. Compliance and Audit
+
+    Complete Audit Trail: Track all user actions and system changes
+    Regulatory Compliance: Special handling for regulatory documents
+    Document Upload: Secure file attachment system
+    Data Retention: Maintain historical records for compliance
+
+9. Configuration Management
+
+    Configurable Timelines: Admin can adjust deferral periods by type
+    Document Master Maintenance: Add/modify document types
+    User Management: Create and manage user accounts across roles
+    System Parameters: Configurable notification schedules and limits
+
+
+12. Business Rules
+
+    Maximum Active Deferrals: 15 concurrent deferrals per customer
+    Working Days Only: Business day calculations excluding weekends
+    Automatic Expiry: System automatically expires overdue deferrals
+    Regulatory Priority: Regulatory documents get higher priority processing

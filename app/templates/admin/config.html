@@ -1,0 +1,1151 @@
+{% extends "base.html" %}
+
+{% block title %}Configuration - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="space-y-6" x-data="configManager()">
+    <!-- Page Header -->
+    <div class="border-b border-gray-200 pb-4">
+        <h1 class="text-3xl font-bold leading-6 text-gray-900">System Configuration</h1>
+        <p class="mt-2 text-sm text-gray-600">
+            Manage system settings, deferral types, workflows, and document types
+        </p>
+    </div>
+
+    <!-- Configuration Tabs -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="border-b border-gray-200">
+            <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                <button @click="activeTab = 'types'" 
+                        :class="activeTab === 'types' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                    Deferral Types
+                </button>
+                <button @click="activeTab = 'documents'" 
+                        :class="activeTab === 'documents' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                    Document Types
+                </button>
+                <button @click="activeTab = 'step-types'" 
+                        :class="activeTab === 'step-types' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                    Step Types
+                </button>
+                <button @click="activeTab = 'workflows'" 
+                        :class="activeTab === 'workflows' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                    Workflows
+                </button>
+                <button @click="activeTab = 'users'" 
+                        :class="activeTab === 'users' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                    Users
+                </button>
+                <button @click="activeTab = 'settings'" 
+                        :class="activeTab === 'settings' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                    System Settings
+                </button>
+            </nav>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="p-6">
+            <!-- Deferral Types Tab -->
+            <div x-show="activeTab === 'types'" class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Deferral Types</h3>
+                    <button @click="showCreateTypeModal = true" 
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700">
+                        <i data-feather="plus" class="mr-2 h-4 w-4"></i>
+                        Add Type
+                    </button>
+                </div>
+
+                <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-300">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                                <th class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <template x-for="type in deferralTypes" :key="type.id">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" x-text="type.name"></td>
+                                    <td class="px-6 py-4 text-sm text-gray-500" x-text="type.description"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="type.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                                              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                                            <span x-text="type.is_active ? 'Active' : 'Inactive'"></span>
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="formatDate(type.created_at)"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button @click="editDeferralType(type)" class="text-primary-600 hover:text-primary-900 mr-3">Edit</button>
+                                        <button @click="toggleDeferralTypeStatus(type)" 
+                                                :class="type.is_active ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'"
+                                                x-text="type.is_active ? 'Deactivate' : 'Activate'"></button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Document Types Tab -->
+            <div x-show="activeTab === 'documents'" class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Document Types</h3>
+                    <button @click="showCreateDocumentModal = true" 
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700">
+                        <i data-feather="plus" class="mr-2 h-4 w-4"></i>
+                        Add Document Type
+                    </button>
+                </div>
+
+                <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-300">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                                <th class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <template x-for="doc in documents" :key="doc.id">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" x-text="doc.document_name"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="doc.is_regulatory ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'"
+                                              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                                            <span x-text="doc.is_regulatory ? 'Regulatory' : 'Standard'"></span>
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="doc.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                                              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                                            <span x-text="doc.is_active ? 'Active' : 'Inactive'"></span>
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="formatDate(doc.created_at)"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button @click="editDocument(doc)" class="text-primary-600 hover:text-primary-900 mr-3">Edit</button>
+                                        <button @click="toggleDocumentStatus(doc)" 
+                                                :class="doc.is_active ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'"
+                                                x-text="doc.is_active ? 'Deactivate' : 'Activate'"></button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Step Types Tab -->
+            <div x-show="activeTab === 'step-types'" class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Workflow Step Types</h3>
+                    <button @click="showCreateStepTypeModal = true" 
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700">
+                        <i data-feather="plus" class="mr-2 h-4 w-4"></i>
+                        Add Step Type
+                    </button>
+                </div>
+
+                <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-300">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                                <th class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <template x-for="stepType in stepTypes" :key="stepType.id">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" x-text="stepType.name"></td>
+                                    <td class="px-6 py-4 text-sm text-gray-500" x-text="stepType.description"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="stepType.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                                              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                                            <span x-text="stepType.is_active ? 'Active' : 'Inactive'"></span>
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="formatDate(stepType.created_at)"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button @click="editStepType(stepType)" class="text-primary-600 hover:text-primary-900 mr-3">Edit</button>
+                                        <button @click="toggleStepTypeStatus(stepType)" 
+                                                :class="stepType.is_active ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'"
+                                                x-text="stepType.is_active ? 'Deactivate' : 'Activate'"></button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Workflows Tab -->
+            <div x-show="activeTab === 'workflows'" class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Workflow Configurations</h3>
+                    <button @click="showCreateWorkflowModal = true" 
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700">
+                        <i data-feather="plus" class="mr-2 h-4 w-4"></i>
+                        Add Workflow
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <template x-for="workflow in workflows" :key="workflow.id">
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <h4 class="text-lg font-medium text-gray-900" x-text="workflow.name"></h4>
+                                    <p class="text-sm text-gray-600" x-text="workflow.description"></p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span :class="workflow.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                                          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                                        <span x-text="workflow.is_active ? 'Active' : 'Inactive'"></span>
+                                    </span>
+                                    <button @click="editWorkflow(workflow)" class="text-primary-600 hover:text-primary-900">
+                                        <i data-feather="edit" class="h-4 w-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <h5 class="text-sm font-medium text-gray-700">Workflow Steps:</h5>
+                                <div class="flex flex-wrap gap-2">
+                                    <template x-for="(step, index) in workflow.steps" :key="step.id">
+                                        <div class="inline-flex items-center bg-white rounded-full px-3 py-1 text-sm">
+                                            <span class="w-5 h-5 bg-primary-100 text-primary-800 rounded-full flex items-center justify-center text-xs font-medium mr-2" x-text="step.step_order"></span>
+                                            <span x-text="getStepTypeName(step.step_type)"></span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div x-show="activeTab === 'users'" class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">System Users</h3>
+                    <button @click="showCreateUserModal = true" 
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700">
+                        <i data-feather="plus" class="mr-2 h-4 w-4"></i>
+                        Add User
+                    </button>
+                </div>
+
+                <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-300">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Branch</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <template x-for="user in users" :key="user.id">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" x-text="user.employee_id"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="user.full_name"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="user.role"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="user.branch_code || 'N/A'"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="user.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                                              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                                            <span x-text="user.is_active ? 'Active' : 'Inactive'"></span>
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button @click="editUser(user)" class="text-primary-600 hover:text-primary-900 mr-3">Edit</button>
+                                        <button @click="toggleUserStatus(user)" 
+                                                :class="user.is_active ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'"
+                                                x-text="user.is_active ? 'Deactivate' : 'Activate'"></button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- System Settings Tab -->
+            <div x-show="activeTab === 'settings'" class="space-y-6">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">System Settings</h3>
+                
+                <form @submit.prevent="saveSystemSettings()" class="space-y-6">
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h4 class="text-md font-medium text-gray-900 mb-4">Deferral Configuration</h4>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Initial Expiry Days</label>
+                                <input type="number" x-model="systemSettings.initial_expiry_days" min="1" max="90"
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Extension Days</label>
+                                <input type="number" x-model="systemSettings.extension_days" min="1" max="90"
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Maximum Total Days</label>
+                                <input type="number" x-model="systemSettings.max_total_days" min="1" max="180"
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Customer Notification Days</label>
+                                <input type="number" x-model="systemSettings.customer_notification_days" min="1" max="90"
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Max Active Deferrals per Customer</label>
+                                <input type="number" x-model="systemSettings.max_active_deferrals" min="1" max="50"
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <button type="submit" 
+                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700">
+                            <i data-feather="save" class="mr-2 h-4 w-4"></i>
+                            Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Deferral Type Modal -->
+    <div x-show="showCreateTypeModal" x-transition class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showCreateTypeModal = false"></div>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <form @submit.prevent="saveDeferralType()">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                            <span x-text="editingType.id ? 'Edit Deferral Type' : 'Create Deferral Type'"></span>
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Name</label>
+                                <input type="text" x-model="editingType.name" required
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Description</label>
+                                <textarea x-model="editingType.description" rows="3"
+                                          class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"></textarea>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" x-model="editingType.is_active" 
+                                       class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                                <label class="ml-2 block text-sm text-gray-900">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="submit" 
+                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:ml-3 sm:w-auto sm:text-sm">
+                            Save
+                        </button>
+                        <button type="button" @click="showCreateTypeModal = false" 
+                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Document Type Modal -->
+    <div x-show="showCreateDocumentModal" x-transition class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showCreateDocumentModal = false"></div>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <form @submit.prevent="saveDocument()">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                            <span x-text="editingDocument.id ? 'Edit Document Type' : 'Create Document Type'"></span>
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Document Name</label>
+                                <input type="text" x-model="editingDocument.document_name" required
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" x-model="editingDocument.is_regulatory" 
+                                       class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                                <label class="ml-2 block text-sm text-gray-900">Regulatory Document</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" x-model="editingDocument.is_active" 
+                                       class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                                <label class="ml-2 block text-sm text-gray-900">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="submit" 
+                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:ml-3 sm:w-auto sm:text-sm">
+                            Save
+                        </button>
+                        <button type="button" @click="showCreateDocumentModal = false" 
+                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit User Modal -->
+    <div x-show="showCreateUserModal" x-transition class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showCreateUserModal = false"></div>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <form @submit.prevent="saveUser()">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                            <span x-text="editingUser.id ? 'Edit User' : 'Create User'"></span>
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Employee ID</label>
+                                <input type="text" x-model="editingUser.employee_id" required
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Full Name</label>
+                                <input type="text" x-model="editingUser.name" required
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Email</label>
+                                <input type="email" x-model="editingUser.email" required
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Role</label>
+                                <select x-model="editingUser.role" required
+                                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                    <option value="">Select Role</option>
+                                    <option value="CS">Customer Service</option>
+                                    <option value="BM">Branch Manager</option>
+                                    <option value="BOM">Branch Operations Manager</option>
+                                    <option value="LSC">Liability Service Center</option>
+                                    <option value="CSOM">Central Service Operations Manager</option>
+                                    <option value="CMO">Central Operations</option>
+                                    <option value="MBU">Merchant Business Unit</option>
+                                    <option value="FRM">Financial Risk Management</option>
+                                    <option value="ADMIN">System Administrator</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Branch Code</label>
+                                <input type="text" x-model="editingUser.branch_code"
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" x-model="editingUser.is_active" 
+                                       class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                                <label class="ml-2 block text-sm text-gray-900">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="submit" 
+                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:ml-3 sm:w-auto sm:text-sm">
+                            Save
+                        </button>
+                        <button type="button" @click="showCreateUserModal = false" 
+                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Step Type Modal -->
+    <div x-show="showCreateStepTypeModal" x-transition class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showCreateStepTypeModal = false"></div>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <form @submit.prevent="saveStepType()">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                            <span x-text="editingStepType.id ? 'Edit Step Type' : 'Create Step Type'"></span>
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Name</label>
+                                <input type="text" x-model="editingStepType.name" required
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Description</label>
+                                <textarea x-model="editingStepType.description" rows="3"
+                                          class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"></textarea>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" x-model="editingStepType.is_active" 
+                                       class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                                <label class="ml-2 block text-sm text-gray-900">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="submit" 
+                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:ml-3 sm:w-auto sm:text-sm">
+                            Save
+                        </button>
+                        <button type="button" @click="showCreateStepTypeModal = false" 
+                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Workflow Modal -->
+    <div x-show="showCreateWorkflowModal" x-transition class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showCreateWorkflowModal = false"></div>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+                <form @submit.prevent="saveWorkflow()">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                            <span x-text="editingWorkflow.id ? 'Edit Workflow' : 'Create Workflow'"></span>
+                        </h3>
+                        
+                        <!-- Basic Info -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Workflow Name</label>
+                                <input type="text" x-model="editingWorkflow.name" required
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Deferral Type</label>
+                                <select x-model="editingWorkflow.deferal_type" required
+                                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                    <option value="">Select Deferral Type</option>
+                                    <template x-for="type in deferralTypes" :key="type.id">
+                                        <option :value="type.id" x-text="type.name"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700">Description</label>
+                                <textarea x-model="editingWorkflow.description" rows="2"
+                                          class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"></textarea>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" x-model="editingWorkflow.is_active" 
+                                       class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                                <label class="ml-2 block text-sm text-gray-900">Active</label>
+                            </div>
+                        </div>
+
+                        <!-- Workflow Steps -->
+                        <div class="border-t pt-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <h4 class="text-md font-medium text-gray-900">Workflow Steps</h4>
+                                <button type="button" @click="addWorkflowStep()" 
+                                        class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-primary-700 bg-primary-100 hover:bg-primary-200">
+                                    <i data-feather="plus" class="mr-1 h-4 w-4"></i>
+                                    Add Step
+                                </button>
+                            </div>
+
+                            <div class="space-y-3">
+                                <template x-for="(step, stepIndex) in editingWorkflow.steps" :key="stepIndex">
+                                    <div class="border border-gray-200 rounded-lg p-4">
+                                        <div class="flex justify-between items-start mb-3">
+                                            <h5 class="text-sm font-medium text-gray-900">
+                                                Step <span x-text="step.step_order"></span>
+                                            </h5>
+                                            <button type="button" @click="removeWorkflowStep(stepIndex)" 
+                                                    class="text-red-600 hover:text-red-900">
+                                                <i data-feather="x" class="h-4 w-4"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                            <div>
+                                                <label class="block text-xs font-medium text-gray-700">Step Order</label>
+                                                <input type="number" x-model="step.step_order" min="1" required
+                                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-medium text-gray-700">Step Type</label>
+                                                <select x-model="step.step_type" required
+                                                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                                    <option value="">Select Type</option>
+                                                    <template x-for="stepType in workflowStepTypes" :key="stepType.id">
+                                                        <option :value="stepType.id" x-text="stepType.name"></option>
+                                                    </template>
+                                                </select>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <input type="checkbox" x-model="step.is_required" 
+                                                       class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                                                <label class="ml-2 block text-xs text-gray-900">Required</label>
+                                            </div>
+                                        </div>
+
+                                        <!-- Step Users -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-2">
+                                                <label class="block text-xs font-medium text-gray-700">Assigned Users</label>
+                                                <button type="button" @click="addStepUser(stepIndex)" 
+                                                        class="text-primary-600 hover:text-primary-900 text-xs">
+                                                    Add User
+                                                </button>
+                                            </div>
+                                            <div class="space-y-2">
+                                                <template x-for="(user, userIndex) in step.users" :key="userIndex">
+                                                    <div class="flex items-center space-x-2">
+                                                        <select x-model="user.user_id" required
+                                                                class="flex-1 border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 text-xs">
+                                                            <option value="">Select User</option>
+                                                            <template x-for="availableUser in availableUsers" :key="availableUser.id">
+                                                                <option :value="availableUser.id" x-text="`${availableUser.full_name} (${availableUser.employee_id}) - ${availableUser.role}`"></option>
+                                                            </template>
+                                                        </select>
+                                                        <button type="button" @click="removeStepUser(stepIndex, userIndex)" 
+                                                                class="text-red-600 hover:text-red-900">
+                                                            <i data-feather="minus" class="h-4 w-4"></i>
+                                                        </button>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="submit" 
+                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:ml-3 sm:w-auto sm:text-sm">
+                            Save Workflow
+                        </button>
+                        <button type="button" @click="showCreateWorkflowModal = false" 
+                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function configManager() {
+    return {
+        activeTab: 'types',
+        deferralTypes: [],
+        documents: [],
+        workflows: [],
+        users: [],
+        stepTypes: [],
+        workflowStepTypes: [],
+        availableUsers: [],
+        systemSettings: {
+            initial_expiry_days: 14,
+            extension_days: 14,
+            max_total_days: 49,
+            customer_notification_days: 35,
+            max_active_deferrals: 15
+        },
+        showCreateTypeModal: false,
+        showCreateDocumentModal: false,
+        showCreateStepTypeModal: false,
+        showCreateWorkflowModal: false,
+        showCreateUserModal: false,
+        editingType: { name: '', description: '', is_active: true },
+        editingDocument: { document_name: '', is_regulatory: false, is_active: true },
+        editingStepType: { name: '', description: '', is_active: true },
+        editingWorkflow: { 
+            name: '', 
+            description: '', 
+            deferal_type: '', 
+            is_active: true, 
+            steps: [] 
+        },
+        editingUser: { employee_id: '', name: '', email: '', role: '', branch_code: '', is_active: true },
+        
+        async init() {
+            await this.loadData();
+        },
+        
+        async loadData() {
+            try {
+                await Promise.all([
+                    this.loadDeferralTypes(),
+                    this.loadDocuments(),
+                    this.loadStepTypes(),
+                    this.loadWorkflows(),
+                    this.loadUsers(),
+                    this.loadSystemSettings(),
+                    this.loadWorkflowStepTypes(),
+                    this.loadAvailableUsers()
+                ]);
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        },
+        
+        async loadDeferralTypes() {
+            const response = await fetch('{{ url_for("admin.manage_deferral_types") }}');
+            this.deferralTypes = await response.json();
+        },
+        
+        async loadDocuments() {
+            const response = await fetch('{{ url_for("admin.manage_documents") }}');
+            this.documents = await response.json();
+        },
+        
+        async loadStepTypes() {
+            const response = await fetch('{{ url_for("admin.manage_step_types") }}');
+            this.stepTypes = await response.json();
+        },
+        
+        async loadWorkflows() {
+            const response = await fetch('{{ url_for("admin.manage_workflows") }}');
+            this.workflows = await response.json();
+        },
+        
+        async loadUsers() {
+            const response = await fetch('{{ url_for("admin.manage_users") }}');
+            this.users = await response.json();
+        },
+        
+        async loadSystemSettings() {
+            const response = await fetch('{{ url_for("admin.system_settings") }}');
+            const data = await response.json();
+            if (data.deferral_configs && data.deferral_configs.length > 0) {
+                const config = data.deferral_configs[0];
+                this.systemSettings = {
+                    initial_expiry_days: config.initial_expiry_days,
+                    extension_days: config.extension_days,
+                    max_total_days: config.max_total_days,
+                    customer_notification_days: config.customer_notification_days,
+                    max_active_deferrals: config.max_active_deferrals
+                };
+            }
+        },
+
+        async loadWorkflowStepTypes() {
+            const response = await fetch('{{ url_for("admin.get_workflow_step_types") }}');
+            this.workflowStepTypes = await response.json();
+        },
+
+        async loadAvailableUsers() {
+            const response = await fetch('{{ url_for("admin.get_available_users") }}');
+            this.availableUsers = await response.json();
+        },
+        
+        formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString();
+        },
+        
+        getStepTypeName(stepTypeId) {
+            const stepTypes = {
+                1: 'CS Review',
+                2: 'BM Approval',
+                3: 'BOM Approval',
+                4: 'LSC Processing',
+                5: 'CSOM Review',
+                6: 'CMO Approval',
+                7: 'MBU Processing',
+                8: 'FRM Review'
+            };
+            return stepTypes[stepTypeId] || 'Unknown';
+        },
+        
+        async saveSystemSettings() {
+            try {
+                const response = await fetch('{{ url_for("admin.system_settings") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        deferral_configs: [{
+                            deferal_type: 1,
+                            ...this.systemSettings
+                        }]
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Settings saved successfully');
+                } else {
+                    alert('Error saving settings: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error saving settings: ' + error.message);
+            }
+        },
+        
+        // Deferral Types functions
+        editDeferralType(type) {
+            this.editingType = { ...type };
+            this.showCreateTypeModal = true;
+        },
+        
+        async toggleDeferralTypeStatus(type) {
+            try {
+                const response = await fetch('{{ url_for("admin.manage_deferral_types") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: type.id,
+                        name: type.name,
+                        description: type.description,
+                        is_active: !type.is_active
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await this.loadDeferralTypes();
+                    alert(result.message);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        },
+        
+        async saveDeferralType() {
+            try {
+                const response = await fetch('{{ url_for("admin.manage_deferral_types") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(this.editingType)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await this.loadDeferralTypes();
+                    this.showCreateTypeModal = false;
+                    this.editingType = { name: '', description: '', is_active: true };
+                    alert(result.message);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        },
+        
+        // Document functions
+        editDocument(doc) {
+            this.editingDocument = { ...doc };
+            this.showCreateDocumentModal = true;
+        },
+        
+        async toggleDocumentStatus(doc) {
+            try {
+                const response = await fetch('{{ url_for("admin.manage_documents") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: doc.id,
+                        document_name: doc.document_name,
+                        is_regulatory: doc.is_regulatory,
+                        is_active: !doc.is_active
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await this.loadDocuments();
+                    alert(result.message);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        },
+        
+        async saveDocument() {
+            try {
+                const response = await fetch('{{ url_for("admin.manage_documents") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(this.editingDocument)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await this.loadDocuments();
+                    this.showCreateDocumentModal = false;
+                    this.editingDocument = { document_name: '', is_regulatory: false, is_active: true };
+                    alert(result.message);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        },
+        
+        // Workflow functions
+        editWorkflow(workflow) {
+            this.editingWorkflow = { 
+                ...workflow,
+                steps: workflow.steps ? [...workflow.steps] : []
+            };
+            this.showCreateWorkflowModal = true;
+        },
+
+        addWorkflowStep() {
+            this.editingWorkflow.steps.push({
+                step_order: this.editingWorkflow.steps.length + 1,
+                step_type: '',
+                is_required: true,
+                users: []
+            });
+        },
+
+        removeWorkflowStep(stepIndex) {
+            this.editingWorkflow.steps.splice(stepIndex, 1);
+            // Reorder remaining steps
+            this.editingWorkflow.steps.forEach((step, index) => {
+                step.step_order = index + 1;
+            });
+        },
+
+        addStepUser(stepIndex) {
+            this.editingWorkflow.steps[stepIndex].users.push({
+                user_id: '',
+                employee_id: '',
+                user_name: '',
+                user_role: ''
+            });
+        },
+
+        removeStepUser(stepIndex, userIndex) {
+            this.editingWorkflow.steps[stepIndex].users.splice(userIndex, 1);
+        },
+        
+        async saveWorkflow() {
+            try {
+                // Populate user details from selected user IDs
+                for (let step of this.editingWorkflow.steps) {
+                    for (let user of step.users) {
+                        if (user.user_id) {
+                            const selectedUser = this.availableUsers.find(u => u.id == user.user_id);
+                            if (selectedUser) {
+                                user.employee_id = selectedUser.employee_id;
+                                user.user_name = selectedUser.full_name;
+                                user.user_role = selectedUser.role;
+                            }
+                        }
+                    }
+                }
+
+                const response = await fetch('{{ url_for("admin.manage_workflows") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(this.editingWorkflow)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await this.loadWorkflows();
+                    this.showCreateWorkflowModal = false;
+                    this.editingWorkflow = { 
+                        name: '', 
+                        description: '', 
+                        deferal_type: '', 
+                        is_active: true, 
+                        steps: [] 
+                    };
+                    alert(result.message);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        },
+        
+        // Step Type functions
+        editStepType(stepType) {
+            this.editingStepType = { ...stepType };
+            this.showCreateStepTypeModal = true;
+        },
+        
+        async toggleStepTypeStatus(stepType) {
+            try {
+                const response = await fetch('{{ url_for("admin.manage_step_types") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: stepType.id,
+                        name: stepType.name,
+                        description: stepType.description,
+                        is_active: !stepType.is_active
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await this.loadStepTypes();
+                    await this.loadWorkflowStepTypes(); // Refresh workflow step types too
+                    alert(result.message);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        },
+        
+        async saveStepType() {
+            try {
+                const response = await fetch('{{ url_for("admin.manage_step_types") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(this.editingStepType)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await this.loadStepTypes();
+                    await this.loadWorkflowStepTypes(); // Refresh workflow step types too
+                    this.showCreateStepTypeModal = false;
+                    this.editingStepType = { name: '', description: '', is_active: true };
+                    alert(result.message);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        },
+
+        // User functions
+        editUser(user) {
+            this.editingUser = { ...user };
+            this.showCreateUserModal = true;
+        },
+        
+        async toggleUserStatus(user) {
+            try {
+                const response = await fetch('{{ url_for("admin.manage_users") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: user.id,
+                        employee_id: user.employee_id,
+                        name: user.name,
+                        email: user.email,
+                        role: user.role,
+                        branch_code: user.branch_code,
+                        is_active: !user.is_active
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await this.loadUsers();
+                    alert(result.message);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        },
+        
+        async saveUser() {
+            try {
+                const response = await fetch('{{ url_for("admin.manage_users") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(this.editingUser)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await this.loadUsers();
+                    this.showCreateUserModal = false;
+                    this.editingUser = { employee_id: '', name: '', email: '', role: '', branch_code: '', is_active: true };
+                    alert(result.message);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+    }
+}
+</script>
+{% endblock %}
